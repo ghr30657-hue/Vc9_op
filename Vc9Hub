@@ -1,0 +1,216 @@
+--[[
+    VC9 Hub Loader
+    يجمع الإصدار القديم والجديد
+    شريط تحميل → مربع أسود بزرين أحمر
+--]]
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+-- ============== تحديد مكان الظهور ==============
+local guiParent = nil
+pcall(function() guiParent = gethui() end)
+if not guiParent then pcall(function() guiParent = game:GetService("CoreGui") end) end
+if not guiParent then guiParent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- ============== الشاشة الرئيسية ==============
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "VC9_Loader"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = guiParent
+
+-- ============== شاشة سوداء خلفية ==============
+local Background = Instance.new("Frame")
+Background.Name = "Background"
+Background.Size = UDim2.new(1, 0, 1, 0)
+Background.Position = UDim2.new(0, 0, 0, 0)
+Background.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Background.BackgroundTransparency = 0
+Background.BorderSizePixel = 0
+Background.ZIndex = 1
+Background.Parent = ScreenGui
+
+-- ============== نص VC9 ==============
+local TitleText = Instance.new("TextLabel")
+TitleText.Name = "TitleText"
+TitleText.Size = UDim2.new(0, 300, 0, 50)
+TitleText.Position = UDim2.new(0.5, -150, 0.35, -25)
+TitleText.BackgroundTransparency = 1
+TitleText.Text = "VC9 HUB"
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.TextSize = 40
+TitleText.Font = Enum.Font.GothamBlack
+TitleText.ZIndex = 2
+TitleText.Parent = ScreenGui
+
+-- ============== شريط التحميل - الخلفية ==============
+local LoadBarBg = Instance.new("Frame")
+LoadBarBg.Name = "LoadBarBg"
+LoadBarBg.Size = UDim2.new(0, 300, 0, 8)
+LoadBarBg.Position = UDim2.new(0.5, -150, 0.5, -4)
+LoadBarBg.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+LoadBarBg.BorderSizePixel = 0
+LoadBarBg.ZIndex = 2
+LoadBarBg.Parent = ScreenGui
+
+-- ============== شريط التحميل - الملء ==============
+local LoadBarFill = Instance.new("Frame")
+LoadBarFill.Name = "LoadBarFill"
+LoadBarFill.Size = UDim2.new(0, 0, 1, 0)
+LoadBarFill.Position = UDim2.new(0, 0, 0, 0)
+LoadBarFill.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+LoadBarFill.BorderSizePixel = 0
+LoadBarFill.ZIndex = 3
+LoadBarFill.Parent = LoadBarBg
+
+-- ============== نص التحميل ==============
+local LoadText = Instance.new("TextLabel")
+LoadText.Name = "LoadText"
+LoadText.Size = UDim2.new(0, 300, 0, 30)
+LoadText.Position = UDim2.new(0.5, -150, 0.55, 0)
+LoadText.BackgroundTransparency = 1
+LoadText.Text = "جاري التحميل... 0%"
+LoadText.TextColor3 = Color3.fromRGB(200, 200, 200)
+LoadText.TextSize = 16
+LoadText.Font = Enum.Font.GothamBold
+LoadText.ZIndex = 2
+LoadText.Parent = ScreenGui
+
+-- ============== مربع الاختيار (مخفي أولاً) ==============
+local SelectionBox = Instance.new("Frame")
+SelectionBox.Name = "SelectionBox"
+SelectionBox.Size = UDim2.new(0, 350, 0, 200)
+SelectionBox.Position = UDim2.new(0.5, -175, 0.5, -100)
+SelectionBox.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+SelectionBox.BorderSizePixel = 0
+SelectionBox.Visible = false
+SelectionBox.ZIndex = 10
+SelectionBox.Parent = ScreenGui
+
+-- عنوان المربع
+local SelectTitle = Instance.new("TextLabel")
+SelectTitle.Name = "SelectTitle"
+SelectTitle.Size = UDim2.new(1, 0, 0, 40)
+SelectTitle.Position = UDim2.new(0, 0, 0, 20)
+SelectTitle.BackgroundTransparency = 1
+SelectTitle.Text = "اختر الإصدار"
+SelectTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+SelectTitle.TextSize = 22
+SelectTitle.Font = Enum.Font.GothamBlack
+SelectTitle.ZIndex = 11
+SelectTitle.Parent = SelectionBox
+
+-- ============== زر الإصدار القديم ==============
+local OldButton = Instance.new("TextButton")
+OldButton.Name = "OldButton"
+OldButton.Size = UDim2.new(0, 280, 0, 45)
+OldButton.Position = UDim2.new(0.5, -140, 0, 75)
+OldButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+OldButton.BorderSizePixel = 0
+OldButton.Text = "📜 الإصدار القديم"
+OldButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+OldButton.TextSize = 18
+OldButton.Font = Enum.Font.GothamBold
+OldButton.AutoButtonColor = false
+OldButton.ZIndex = 11
+OldButton.Parent = SelectionBox
+
+-- ============== زر الإصدار الجديد ==============
+local NewButton = Instance.new("TextButton")
+NewButton.Name = "NewButton"
+NewButton.Size = UDim2.new(0, 280, 0, 45)
+NewButton.Position = UDim2.new(0.5, -140, 0, 135)
+NewButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+NewButton.BorderSizePixel = 0
+NewButton.Text = "🆕 الإصدار الجديد"
+NewButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+NewButton.TextSize = 18
+NewButton.Font = Enum.Font.GothamBold
+NewButton.AutoButtonColor = false
+NewButton.ZIndex = 11
+NewButton.Parent = SelectionBox
+
+-- ============== تأثيرات الأزرار ==============
+OldButton.MouseEnter:Connect(function()
+    TweenService:Create(OldButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 30, 30)}):Play()
+end)
+OldButton.MouseLeave:Connect(function()
+    TweenService:Create(OldButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(200, 0, 0)}):Play()
+end)
+OldButton.MouseButton1Down:Connect(function()
+    TweenService:Create(OldButton, TweenInfo.new(0.1), {Size = UDim2.new(0, 270, 0, 42)}):Play()
+end)
+OldButton.MouseButton1Up:Connect(function()
+    TweenService:Create(OldButton, TweenInfo.new(0.1), {Size = UDim2.new(0, 280, 0, 45)}):Play()
+end)
+
+NewButton.MouseEnter:Connect(function()
+    TweenService:Create(NewButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 30, 30)}):Play()
+end)
+NewButton.MouseLeave:Connect(function()
+    TweenService:Create(NewButton, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(200, 0, 0)}):Play()
+end)
+NewButton.MouseButton1Down:Connect(function()
+    TweenService:Create(NewButton, TweenInfo.new(0.1), {Size = UDim2.new(0, 270, 0, 42)}):Play()
+end)
+NewButton.MouseButton1Up:Connect(function()
+    TweenService:Create(NewButton, TweenInfo.new(0.1), {Size = UDim2.new(0, 280, 0, 45)}):Play()
+end)
+
+-- ============== وظيفة الأزرار ==============
+OldButton.MouseButton1Click:Connect(function()
+    -- تشغيل الإصدار القديم
+    ScreenGui:Destroy()
+    loadstring(game:HttpGet("https://pastefy.app/ZMdIy2tW/raw"))()
+end)
+
+NewButton.MouseButton1Click:Connect(function()
+    -- تشغيل الإصدار الجديد
+    ScreenGui:Destroy()
+    loadstring(game:HttpGet("https://raw.githubusercontent.com/ghr30657-hue/Mr-X-/refs/heads/main/%D8%B3%D9%83%D8%B1%D8%A8%D8%AA%20%D9%85%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D9%8A%D9%88%D8%AA%20%D8%AC%D8%AF%D9%8A%D8%AF"))()
+end
+
+-- ============== حركة شريط التحميل ==============
+local function animateLoading()
+    local totalTime = 3 -- ثواني التحميل
+    local steps = 100
+    local stepTime = totalTime / steps
+    
+    for i = 0, steps do
+        -- تحديث عرض الشريط
+        LoadBarFill.Size = UDim2.new(i / steps, 0, 1, 0)
+        
+        -- تحديث النص
+        LoadText.Text = "جاري التحميل... " .. i .. "%"
+        
+        -- تغيير لون الشريط تدريجياً من أحمر غامق إلى أحمر فاتح
+        local r = 255
+        local g = 50 + (i * 2)
+        if g > 200 then g = 200 end
+        LoadBarFill.BackgroundColor3 = Color3.fromRGB(r, g, 50)
+        
+        task.wait(stepTime)
+    end
+    
+    -- إخفاء شاشة التحميل وإظهار مربع الاختيار
+    LoadBarBg.Visible = false
+    LoadText.Visible = false
+    TitleText.Visible = false
+    
+    -- تأثير ظهور المربع الأسود
+    SelectionBox.BackgroundTransparency = 1
+    SelectionBox.Visible = true
+    
+    -- أنيميشن ظهور المربع
+    TweenService:Create(SelectionBox, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+end
+
+-- ============== بدء التحميل ==============
+task.spawn(animateLoading)
+
+print("✅ VC9 Loader جاهز!")
+print("⏳ انتظر شريط التحميل...")
+print("📜 اختر الإصدار القديم أو الجديد")
